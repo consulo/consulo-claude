@@ -23,7 +23,7 @@ import consulo.ai.AIStreamListener;
 import consulo.ai.AIToolPermissionDecision;
 import consulo.ai.AIToolPermissionRequest;
 import consulo.logging.Logger;
-import consulo.util.lang.function.ThrowableConsumer;
+import consulo.util.lang.function.ThrowingConsumer;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
@@ -51,11 +51,11 @@ final class ClaudeControlHandler {
     private static final AIStreamListener NOBODY = delta -> {
     };
 
-    private final ThrowableConsumer<JsonObject, IOException> myWriter;
+    private final ThrowingConsumer<JsonObject, IOException> myWriter;
     private final Supplier<@Nullable AIStreamListener> myListener;
     private final Map<String, CompletableFuture<?>> myPending = new ConcurrentHashMap<>();
 
-    ClaudeControlHandler(ThrowableConsumer<JsonObject, IOException> writer, Supplier<@Nullable AIStreamListener> listener) {
+    ClaudeControlHandler(ThrowingConsumer<JsonObject, IOException> writer, Supplier<@Nullable AIStreamListener> listener) {
         myWriter = writer;
         myListener = listener;
     }
@@ -147,7 +147,7 @@ final class ClaudeControlHandler {
 
     private void write(JsonObject line) {
         try {
-            myWriter.consume(line);
+            myWriter.acceptWithException(line);
         }
         catch (IOException e) {
             LOG.warn("Cannot answer the claude command line", e);
